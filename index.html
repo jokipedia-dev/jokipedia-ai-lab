@@ -60,7 +60,7 @@
       font-weight: 600;
     }
     label { display: block; font-size: 11px; color: var(--muted); margin: 6px 0 3px; }
-    input[type="text"], input[type="password"], select {
+    input[type="text"], input[type="password"] {
       width: 100%;
       padding: 8px 10px;
       border-radius: 6px;
@@ -102,28 +102,27 @@
     .ok { display: block; border-left: 4px solid #22c55e; color: #86efac; }
     .err { display: block; border-left: 4px solid #ef4444; color: #fca5a5; }
     .wait { display: block; border-left: 4px solid #eab308; color: #fde047; }
-    .note {
-      font-size: 11px;
-      color: #93c5fd;
+    .proxy-box {
       background: #0f172a;
-      border: 1px solid #1e3a8a;
-      padding: 8px;
+      border: 1px solid #0284c7;
+      padding: 10px;
       border-radius: 8px;
       margin-bottom: 12px;
     }
   </style>
 </head>
 <body>
-  <h1>Lab Uji Stres & Model 8 AI</h1>
-  <p class="sub">Kunci disimpan privat hanya di memori HP Anda (localStorage). Ubah Base URL atau Model bebas tanpa mengetik ulang kunci.</p>
+  <h1>Lab Uji Stres & Model 8 AI (Bebas CORS)</h1>
+  <p class="sub">Semua API Key, Base URL, dan Model tersimpan otomatis di memori HP Anda saat menekan Simpan.</p>
 
-  <div class="note">
-    Info: <b>Cloudflare Workers AI</b> berjalan lewat internal binding <code>env.AI</code> tanpa API Key eksternal sehingga otomatis aktif saat deploy di Worker.
+  <div class="proxy-box">
+    <label style="color:#7dd3fc;font-weight:700;margin-top:0;">URL Jembatan CORS Mini (Agar NVIDIA, Z.AI, ModelScope & Cohere Hijau di HP)</label>
+    <input type="text" id="cors_proxy" placeholder="Contoh: https://jokipedia-cors-proxy.akunanda.workers.dev" />
   </div>
 
   <div class="toolbar">
-    <button onclick="saveKeysToPhone()">Simpan Kunci di HP</button>
-    <button class="sec" onclick="runAllHeavyTests()">Uji Semua (48K KB)</button>
+    <button onclick="saveAllSettings()">Simpan Semua</button>
+    <button class="sec" onclick="runAllHeavyTests()">Uji Semua</button>
     <button class="danger" onclick="clearSavedKeys()">Hapus Kunci</button>
   </div>
 
@@ -165,24 +164,18 @@
     <div id="res_zai" class="status"></div>
   </div>
 
-  <!-- 3. MODELSCOPE ALIBABA CLOUD -->
+  <!-- 3. MODELSCOPE -->
   <div class="card">
     <div class="card-header">
-      <span class="title">3. ModelScope (Alibaba Cloud)</span>
+      <span class="title">3. ModelScope Internasional</span>
       <span class="badge">Cadangan 3 Teks & Dokumen</span>
     </div>
-    <label>API Key ModelScope / DashScope</label>
-    <input type="password" id="key_scope" placeholder="Tempel MODELSCOPE_API_KEY..." />
-    <label>Pilih Endpoint Cepat</label>
-    <select onchange="applyScopePreset(this.value)">
-      <option value="https://api-inference.modelscope.cn/v1/chat/completions|Qwen/Qwen3-235B-A22B">ModelScope Intl — Qwen/Qwen3-235B-A22B</option>
-      <option value="https://api-inference.modelscope.cn/v1/chat/completions|deepseek-ai/DeepSeek-V3">ModelScope Intl — deepseek-ai/DeepSeek-V3</option>
-      <option value="https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions|qwen-plus">DashScope Singapura — qwen-plus</option>
-    </select>
-    <label>Base URL (Bisa diedit manual)</label>
-    <input type="text" id="url_scope" value="https://api-inference.modelscope.cn/v1/chat/completions" />
-    <label>Model (Bisa diedit manual)</label>
-    <input type="text" id="model_scope" value="Qwen/Qwen3-235B-A22B" />
+    <label>Access Token ModelScope (ms-...)</label>
+    <input type="password" id="key_scope" placeholder="Tempel MODELSCOPE_API_KEY (ms-...)..." />
+    <label>Base URL</label>
+    <input type="text" id="url_scope" value="https://api-inference.modelscope.ai/v1/chat/completions" />
+    <label>Model Tervalidasi</label>
+    <input type="text" id="model_scope" value="Qwen/Qwen2.5-72B-Instruct" />
     <div class="btn-row">
       <button class="sec" onclick="testSingle('scope', false)">Uji Ringan</button>
       <button onclick="testSingle('scope', true)">Uji 48K KB + Dokumen</button>
@@ -232,18 +225,18 @@
   <div class="card">
     <div class="card-header">
       <span class="title">6. Groq (Teks + Whisper Audio/VN)</span>
-      <span class="badge">Utama Audio/VN & Cadangan Teks</span>
+      <span class="badge">Utama Audio/VN & Cadangan Teks Ringan</span>
     </div>
     <label>API Key Groq (gsk_...)</label>
     <input type="password" id="key_groq" placeholder="Tempel GROQ_API_KEY..." />
     <label>Base URL Teks</label>
     <input type="text" id="url_groq" value="https://api.groq.com/openai/v1/chat/completions" />
-    <label>Model Teks</label>
-    <input type="text" id="model_groq" value="llama-3.3-70b-versatile" />
+    <label>Model Teks (Batas 8.000 TPM)</label>
+    <input type="text" id="model_groq" value="openai/gpt-oss-120b" />
     <label>Uji Transkripsi Voice Note / Video (MP3/OGG/M4A/MP4)</label>
     <input type="file" id="file_groq_audio" accept="audio/*,video/*" />
     <div class="btn-row">
-      <button class="sec" onclick="testSingle('groq', true)">Uji 48K KB</button>
+      <button class="sec" onclick="testSingle('groq', false)">Uji Teks Ringan</button>
       <button onclick="testGroqWhisper()">Uji Transkripsi Audio/VN</button>
     </div>
     <div id="res_groq" class="status"></div>
@@ -259,7 +252,7 @@
     <input type="password" id="key_openrouter" placeholder="Tempel OPENROUTER_API_KEY..." />
     <label>Base URL</label>
     <input type="text" id="url_openrouter" value="https://openrouter.ai/api/v1/chat/completions" />
-    <label>Model</label>
+    <label>Model (Router Otomatis Gratis)</label>
     <input type="text" id="model_openrouter" value="openrouter/free" />
     <div class="btn-row">
       <button class="sec" onclick="testSingle('openrouter', false)">Uji Ringan</button>
@@ -284,47 +277,60 @@
   </div>
 
   <script>
-    const KEY_IDS = ["key_nvidia", "key_zai", "key_scope", "key_cohere", "key_gemini", "key_groq", "key_openrouter"];
+    const SAVE_IDS = [
+      "cors_proxy",
+      "key_nvidia", "url_nvidia", "model_nvidia",
+      "key_zai", "url_zai", "model_zai",
+      "key_scope", "url_scope", "model_scope",
+      "key_cohere", "url_cohere", "model_cohere",
+      "key_gemini", "model_gemini",
+      "key_groq", "url_groq", "model_groq",
+      "key_openrouter", "url_openrouter", "model_openrouter"
+    ];
+    const KEY_ONLY_IDS = ["key_nvidia", "key_zai", "key_scope", "key_cohere", "key_gemini", "key_groq", "key_openrouter"];
+
     const BASE_SYSTEM = "Kamu layanan pelanggan resmi Jokipedia. Balas dengan bahasa WhatsApp ramah, luwes, maksimal 16 kata, tanpa tanda bintang (*), tanpa emoji.";
-    const HEAVY_KB_48K = BASE_SYSTEM + "\n" + "ATURAN SOP & KLASTER H1/H2/E/D/C/B JOKIPEDIA: ".repeat(1000); // ~48.000 karakter
+    const HEAVY_KB_48K = BASE_SYSTEM + "\n" + "ATURAN SOP & KLASTER H1/H2/E/D/C/B JOKIPEDIA: ".repeat(1000);
     const DOC_SIMULATION_12K = "\n\n[ISI DOKUMEN KLIEN]: ".concat("Analisis dampak kebijakan moneter syariah terhadap UMKM di Jawa Timur tahun 2026. ".repeat(150));
 
     window.addEventListener("DOMContentLoaded", () => {
-      for (const id of KEY_IDS) {
+      for (const id of SAVE_IDS) {
         const saved = localStorage.getItem("jp_" + id);
         if (saved) document.getElementById(id).value = saved;
       }
     });
 
-    function saveKeysToPhone() {
+    function saveAllSettings() {
       let count = 0;
-      for (const id of KEY_IDS) {
+      for (const id of SAVE_IDS) {
         const val = document.getElementById(id).value.trim();
         if (val) {
           localStorage.setItem("jp_" + id, val);
           count++;
         }
       }
-      alert(`Berhasil menyimpan ${count} API Key secara lokal di memori peramban HP ini.`);
+      alert(`Berhasil menyimpan ${count} pengaturan (Kunci, Proxy CORS, URL & Model) di memori HP ini.`);
     }
 
     function clearSavedKeys() {
-      for (const id of KEY_IDS) {
+      for (const id of KEY_ONLY_IDS) {
         localStorage.removeItem("jp_" + id);
         document.getElementById(id).value = "";
       }
       alert("Seluruh API Key telah dihapus dari memori HP ini.");
     }
 
-    function applyScopePreset(val) {
-      const [u, m] = val.split("|");
-      document.getElementById("url_scope").value = u;
-      document.getElementById("model_scope").value = m;
+    function buildFetchUrl(rawUrl, useProxy) {
+      const proxy = document.getElementById("cors_proxy").value.trim().replace(/\/+$/, "");
+      if (useProxy && proxy) {
+        return `${proxy}?url=${encodeURIComponent(rawUrl)}`;
+      }
+      return rawUrl;
     }
 
     async function testSingle(prefix, heavyMode) {
       const key = document.getElementById("key_" + prefix).value.trim();
-      const url = document.getElementById("url_" + prefix).value.trim();
+      const rawUrl = document.getElementById("url_" + prefix).value.trim();
       const model = document.getElementById("model_" + prefix).value.trim();
       const box = document.getElementById("res_" + prefix);
 
@@ -334,6 +340,8 @@
         return;
       }
 
+      const needProxy = ["nvidia", "zai", "scope", "cohere"].includes(prefix);
+      const fetchUrl = buildFetchUrl(rawUrl, needProxy);
       const sys = heavyMode ? HEAVY_KB_48K : BASE_SYSTEM;
       const usr = heavyMode
         ? "Kak tolong bantu rapikan makalah terlampir ini." + DOC_SIMULATION_12K
@@ -344,7 +352,7 @@
 
       const t0 = Date.now();
       try {
-        const res = await fetch(url, {
+        const res = await fetch(fetchUrl, {
           method: "POST",
           headers: {
             "Authorization": "Bearer " + key,
@@ -356,23 +364,24 @@
               { role: "system", content: sys },
               { role: "user", content: usr }
             ],
-            max_tokens: 120,
+            max_tokens: prefix === "openrouter" ? 800 : 150,
             temperature: 0.45
           })
         });
         const data = await res.json();
         const ms = Date.now() - t0;
+        const reply = data.choices?.[0]?.message?.content || data.choices?.[0]?.message?.reasoning;
 
-        if (res.ok && data.choices?.[0]?.message?.content) {
+        if (res.ok && reply) {
           box.className = "status ok";
-          box.textContent = `✅ LULUS (${ms} ms | Beban ${(sys.length + usr.length).toLocaleString()} kar)\nModel: ${model}\nBalasan: "${data.choices[0].message.content.trim()}"`;
+          box.textContent = `✅ LULUS (${ms} ms | Beban ${(sys.length + usr.length).toLocaleString()} kar)\nModel: ${model}\nBalasan: "${reply.trim().slice(0, 220)}"`;
         } else {
           box.className = "status err";
-          box.textContent = `❌ GAGAL HTTP ${res.status} (${ms} ms)\nRespons: ${JSON.stringify(data).slice(0, 260)}`;
+          box.textContent = `❌ GAGAL HTTP ${res.status} (${ms} ms)\nRespons: ${JSON.stringify(data).slice(0, 280)}`;
         }
       } catch (e) {
         box.className = "status err";
-        box.textContent = `⚠️ CORS Browser (${e.message}) — Endpoint memblokir panggilan langsung dari browser HP, namun tetap berjalan normal di server Cloudflare Worker.`;
+        box.textContent = `⚠️ CORS Browser (${e.message}) — Isi kotak "URL Jembatan CORS Mini" di bagian paling atas lalu ulangi uji.`;
       }
     }
 
@@ -415,7 +424,7 @@
           body: JSON.stringify({
             system_instruction: { parts: [{ text: HEAVY_KB_48K }] },
             contents: [{ role: "user", parts }],
-            generationConfig: { maxOutputTokens: 120, temperature: 0.45 }
+            generationConfig: { maxOutputTokens: 150, temperature: 0.45 }
           })
         });
         const data = await res.json();
@@ -427,7 +436,7 @@
           box.textContent = `✅ GEMINI LULUS (${ms} ms)\nBalasan: "${txt.trim()}"`;
         } else {
           box.className = "status err";
-          box.textContent = `❌ GEMINI GAGAL HTTP ${res.status} (${ms} ms)\nRespons: ${JSON.stringify(data).slice(0, 260)}`;
+          box.textContent = `❌ GEMINI GAGAL HTTP ${res.status} (${ms} ms)\nRespons: ${JSON.stringify(data).slice(0, 280)}`;
         }
       } catch (e) {
         box.className = "status err";
@@ -479,7 +488,7 @@
 
     async function testVisionProvider(prefix, visionModel) {
       const key = document.getElementById("key_" + prefix).value.trim();
-      const url = document.getElementById("url_" + prefix).value.trim();
+      const rawUrl = document.getElementById("url_" + prefix).value.trim();
       const file = document.getElementById("file_vision").files[0];
       const box = document.getElementById("res_vision");
 
@@ -489,13 +498,14 @@
         return;
       }
 
+      const fetchUrl = buildFetchUrl(rawUrl, true);
       box.className = "status wait";
       box.textContent = `Menguji Vision ${visionModel} dengan foto "${file.name}"...`;
 
       const t0 = Date.now();
       try {
         const b64 = await fileToBase64(file);
-        const res = await fetch(url, {
+        const res = await fetch(fetchUrl, {
           method: "POST",
           headers: {
             "Authorization": "Bearer " + key,
@@ -510,7 +520,7 @@
                 { type: "image_url", image_url: { url: `data:${file.type || "image/jpeg"};base64,${b64}` } }
               ]
             }],
-            max_tokens: 90
+            max_tokens: 120
           })
         });
         const data = await res.json();
@@ -525,7 +535,7 @@
         }
       } catch (e) {
         box.className = "status err";
-        box.textContent = `⚠️ CORS Browser (${e.message}) — Jalankan lewat server Cloudflare Worker.`;
+        box.textContent = `⚠️ CORS Browser (${e.message}) — Pastikan URL Jembatan CORS Mini di bagian atas sudah diisi.`;
       }
     }
 
@@ -536,7 +546,7 @@
         testSingle("scope", true),
         testSingle("cohere", true),
         testGemini(false),
-        testSingle("groq", true),
+        testSingle("groq", false),
         testSingle("openrouter", true),
       ]);
     }
