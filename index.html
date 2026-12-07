@@ -125,7 +125,7 @@
     <label>Base URL</label>
     <input type="text" id="url_nvidia" value="https://integrate.api.nvidia.com/v1/chat/completions" />
     <label>Model Teks / Dokumen</label>
-    <input type="text" id="model_nvidia" value="deepseek-ai/deepseek-v4.1-flash" />
+    <input type="text" id="model_nvidia" value="nvidia/nemotron-3.5-lightning-30b-a3b" />
     <div class="btn-row">
       <button class="sec" onclick="testSingle('nvidia', false)">Uji Ringan</button>
       <button onclick="testSingle('nvidia', true)">Uji 48K KB + Dokumen</button>
@@ -265,7 +265,6 @@
   </div>
 
   <script>
-    // URL Worker Mini Tertanam Permanen
     const WORKER_PROXY_URL = "https://jokipedia-cors-proxy.cs-jokipedia.workers.dev";
 
     const SAVE_IDS = [
@@ -286,7 +285,9 @@
     window.addEventListener("DOMContentLoaded", () => {
       for (const id of SAVE_IDS) {
         const saved = localStorage.getItem("jp_" + id);
-        if (saved) document.getElementById(id).value = saved;
+        if (saved && id !== "model_nvidia") {
+          document.getElementById(id).value = saved;
+        }
       }
     });
 
@@ -349,6 +350,21 @@
       box.className = "status wait";
       box.textContent = `Menguji ${model} (${(sys.length + usr.length).toLocaleString()} karakter)...`;
 
+      const payload = {
+        model,
+        messages: [
+          { role: "system", content: sys },
+          { role: "user", content: usr }
+        ],
+        max_tokens: prefix === "openrouter" ? 800 : 250,
+        temperature: 0.45
+      };
+
+      // Nonaktifkan thinking mode pada NVIDIA agar langsung mengembalikan jawaban akhir di content
+      if (prefix === "nvidia") {
+        payload.chat_template_kwargs = { enable_thinking: false };
+      }
+
       const t0 = Date.now();
       try {
         const res = await fetchWithTimeout(fetchUrl, {
@@ -357,22 +373,17 @@
             "Authorization": "Bearer " + key,
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({
-            model,
-            messages: [
-              { role: "system", content: sys },
-              { role: "user", content: usr }
-            ],
-            max_tokens: prefix === "openrouter" ? 800 : 150,
-            temperature: 0.45
-          })
+          body: JSON.stringify(payload)
         }, 25000);
         const textBody = await res.text();
         const ms = Date.now() - t0;
         let data = {};
         try { data = JSON.parse(textBody); } catch (_) {}
 
-        const reply = data.choices?.[0]?.message?.content || data.choices?.[0]?.message?.reasoning;
+        const reply =
+          data.choices?.[0]?.message?.content ||
+          data.choices?.[0]?.message?.reasoning_content ||
+          data.choices?.[0]?.message?.reasoning;
 
         if (res.ok && reply) {
           box.className = "status ok";
@@ -510,23 +521,28 @@
       const t0 = Date.now();
       try {
         const b64 = await fileToBase64(file);
+        const payload = {
+          model: visionModel,
+          messages: [{
+            role: "user",
+            content: [
+              { type: "text", text: "Sebutkan secara singkat 1 kalimat apa yang terlihat pada foto ini." },
+              { type: "image_url", image_url: { url: `data:${file.type || "image/jpeg"};base64,${b64}` } }
+            ]
+          }],
+          max_tokens: 150
+        };
+        if (prefix === "nvidia") {
+          payload.chat_template_kwargs = { enable_thinking: false };
+        }
+
         const res = await fetchWithTimeout(fetchUrl, {
           method: "POST",
           headers: {
             "Authorization": "Bearer " + key,
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({
-            model: visionModel,
-            messages: [{
-              role: "user",
-              content: [
-                { type: "text", text: "Sebutkan secara singkat 1 kalimat apa yang terlihat pada foto ini." },
-                { type: "image_url", image_url: { url: `data:${file.type || "image/jpeg"};base64,${b64}` } }
-              ]
-            }],
-            max_tokens: 120
-          })
+          body: JSON.stringify(payload)
         }, 30000);
         const data = await res.json();
         const ms = Date.now() - t0;
