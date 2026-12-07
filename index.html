@@ -137,7 +137,7 @@
   <div class="card">
     <div class="card-header">
       <span class="title">2. Z.AI Internasional (200K Context)</span>
-      <span class="badge">Cadangan 2 Teks & Vision</span>
+      <span class="badge">Cadangan 2 Teks & Dokumen</span>
     </div>
     <label>API Key Z.AI</label>
     <input type="password" id="key_zai" placeholder="Tempel ZHIPU_API_KEY..." />
@@ -163,7 +163,7 @@
     <label>Base URL</label>
     <input type="text" id="url_scope" value="https://api-inference.modelscope.ai/v1/chat/completions" />
     <label>Model Tervalidasi</label>
-    <input type="text" id="model_scope" value="Qwen/Qwen2.5-72B-Instruct" />
+    <input type="text" id="model_scope" value="Qwen/Qwen3.5-27B" />
     <div class="btn-row">
       <button class="sec" onclick="testSingle('scope', false)">Uji Ringan</button>
       <button onclick="testSingle('scope', true)">Uji 48K KB + Dokumen</button>
@@ -285,7 +285,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       for (const id of SAVE_IDS) {
         const saved = localStorage.getItem("jp_" + id);
-        if (saved && id !== "model_nvidia") {
+        if (saved && id !== "model_nvidia" && id !== "model_scope") {
           document.getElementById(id).value = saved;
         }
       }
@@ -365,6 +365,10 @@
       }
       if (prefix === "zai") {
         payload.thinking = { type: "disabled" };
+      }
+      if (prefix === "scope") {
+        payload.enable_thinking = false;
+        payload.chat_template_kwargs = { enable_thinking: false };
       }
 
       const t0 = Date.now();
