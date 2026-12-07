@@ -106,7 +106,7 @@
 </head>
 <body>
   <h1>Lab Uji Stres & Model 8 AI — Jokipedia</h1>
-  <p class="sub">Jembatan CORS otomatis aktif. Klik "Simpan Semua" agar API Key, URL & Model tersimpan di memori HP.</p>
+  <p class="sub">Worker Mini Jokipedia tertanam aktif. Klik "Simpan Semua" agar API Key, URL & Model tersimpan di memori HP.</p>
 
   <div class="toolbar">
     <button onclick="saveAllSettings()">Simpan Semua</button>
@@ -265,6 +265,9 @@
   </div>
 
   <script>
+    // URL Worker Mini Tertanam Permanen
+    const WORKER_PROXY_URL = "https://jokipedia-cors-proxy.cs-jokipedia.workers.dev";
+
     const SAVE_IDS = [
       "key_nvidia", "url_nvidia", "model_nvidia",
       "key_zai", "url_zai", "model_zai",
@@ -309,7 +312,7 @@
 
     function buildFetchUrl(rawUrl, useProxy) {
       if (useProxy) {
-        return `https://corsproxy.io/?${encodeURIComponent(rawUrl)}`;
+        return `${WORKER_PROXY_URL}/?url=${encodeURIComponent(rawUrl)}`;
       }
       return rawUrl;
     }
@@ -382,8 +385,8 @@
         const ms = Date.now() - t0;
         box.className = "status err";
         box.textContent = e.name === "AbortError"
-          ? `⏳ TIMEOUT setelah ${ms} ms — Server ${prefix.toUpperCase()} sedang lambat/antre, coba klik sekali lagi.`
-          : `⚠️ ERROR (${e.message})`;
+          ? `⏳ TIMEOUT setelah ${ms} ms — Jalur ke Worker/AI lambat. Aktifkan Mode Pesawat 3 detik lalu coba lagi.`
+          : `⚠️ ERROR (${e.message}) — Pastikan Worker Mini sudah di-Deploy.`;
       }
     }
 
