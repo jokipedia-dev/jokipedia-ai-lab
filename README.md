@@ -28,6 +28,8 @@ SAMBANOVA_API_KEY
 
 Cloudflare Workers AI memakai binding `AI`, tanpa API key.
 
+Keempat belas nama di atas sudah dibuat di Worker lab sebagai secret placeholder dengan awalan `__PLACEHOLDER_GANTI_DENGAN_KEY_ASLI__`. Pemilik tidak perlu mengetik nama variabel. Untuk mengaktifkan, buka Cloudflare dashboard → **Workers & Pages → `jokipedia-cors-proxy` → Settings → Variables and Secrets**, edit tiap secret, ganti value placeholder dengan key/token asli, lalu deploy/save sesuai UI. Placeholder diperlakukan Worker sebagai belum terkonfigurasi dan tidak pernah dikirim ke provider. Jangan isi key asli ke repo ini, file template, halaman lab, atau chat.
+
 ## Aturan pengujian
 
 1. Biaya Rp0: provider/model yang meminta top-up/saldo diklasifikasikan gugur.

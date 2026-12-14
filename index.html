@@ -30,7 +30,7 @@
 <p class="sub">Tahap Rp0: reasoning/halusinasi rendah dulu, lalu Bahasa Indonesia/Inggris, kuota gratis, kecepatan, multimodal. API key provider <b>tidak</b> dimasukkan di halaman ini; key hanya disimpan sebagai Cloudflare Secrets di Worker lab.</p>
 
 <div class="card">
-  <div class="warnbox">Jangan tempel API key provider di sini. Yang dimasukkan hanya <b>LAB_ACCESS_TOKEN</b> buatanmu sendiri, sama persis dengan secret <code>LAB_ACCESS_TOKEN</code> di Worker <code>jokipedia-cors-proxy</code>. Token lab disimpan hanya di localStorage HP ini.</div>
+  <div class="warnbox">Nama 14 secret sudah dibuat sebagai <b>placeholder</b> di Worker <code>jokipedia-cors-proxy</code>. Kamu tidak perlu mengetik nama variabel: buka Cloudflare dashboard → <b>Workers &amp; Pages → jokipedia-cors-proxy → Settings → Variables and Secrets</b>, edit tiap secret, ganti value placeholder dengan key/token aslimu, lalu deploy/save sesuai UI. Jangan tempel API key provider di halaman ini, GitHub, atau chat. Yang dimasukkan di halaman ini hanya <b>LAB_ACCESS_TOKEN</b> buatanmu sendiri, sama persis dengan value secret <code>LAB_ACCESS_TOKEN</code> setelah placeholder diganti. Token lab disimpan hanya di localStorage HP ini.</div>
   <label>URL Worker lab</label>
   <input id="workerUrl" type="url" value="https://jokipedia-cors-proxy.cs-jokipedia.workers.dev" />
   <label>LAB_ACCESS_TOKEN</label>
@@ -116,7 +116,7 @@ async function api(path, opts){
 async function health(){
   try {
     const r = await api("/health");
-    $("healthOut").textContent = "Health HTTP " + r.status + " — lab token terpasang: " + (r.data.lab_token_configured ? "ya" : "belum") + "; binding Workers AI: " + (r.data.workers_ai_binding ? "aktif" : "belum") + ".";
+    $("healthOut").textContent = "Health HTTP " + r.status + " — lab token: " + (r.data.lab_token_configured ? "terkonfigurasi" : (r.data.lab_token_status === "secret_placeholder" ? "masih placeholder, edit value di Cloudflare" : "belum terpasang")) + "; binding Workers AI: " + (r.data.workers_ai_binding ? "aktif" : "belum") + ".";
     show(r.data);
   } catch(e){ show("Gagal menghubungi Worker: " + e.message); }
 }
@@ -126,7 +126,9 @@ async function dummy(){
 }
 function badge(p){
   if (p.binding_configured !== null) return p.binding_configured ? '<span class="badge on">binding aktif</span>' : '<span class="badge off">binding belum</span>';
-  return p.secret_configured ? '<span class="badge on">secret terpasang</span>' : '<span class="badge off">secret belum</span>';
+  if (p.secret_status === "secret_placeholder") return '<span class="badge verify">placeholder — edit value</span>';
+  if (p.secret_status === "secret_configured" || p.secret_configured) return '<span class="badge on">secret terkonfigurasi</span>';
+  return '<span class="badge off">secret belum ada</span>';
 }
 async function loadProviders(){
   try {
@@ -137,7 +139,7 @@ async function loadProviders(){
       <div class="provider"><b>${p.label}</b>${badge(p)}${p.status==="verify_dashboard" ? '<span class="badge verify">perlu verifikasi</span>' : ""}
       <div class="note">${p.kind} · secret: <code>${p.secret_name || "— (binding AI)"}</code> · model awal: <code>${p.default_model || "pilih dari daftar live"}</code><br>${p.note}</div></div>`).join("");
     onProviderChange();
-    show({lab_token_configured:r.data.lab_token_configured, jumlah_provider:providers.length});
+    show({lab_token_configured:r.data.lab_token_configured, lab_token_status:r.data.lab_token_status, jumlah_provider:providers.length});
   } catch(e){ show("Gagal memuat provider: " + e.message); }
 }
 function currentProvider(){ return providers.find(p => p.id === $("provider").value); }
