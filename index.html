@@ -30,7 +30,7 @@
 <p class="sub">Tahap Rp0: reasoning/halusinasi rendah dulu, lalu Bahasa Indonesia/Inggris, kuota gratis, kecepatan, multimodal. API key provider <b>tidak</b> dimasukkan di halaman ini; key hanya disimpan sebagai Cloudflare Secrets di Worker lab.</p>
 
 <div class="card">
-  <div class="warnbox">Nama 14 secret sudah dibuat sebagai <b>placeholder</b> di Worker <code>jokipedia-cors-proxy</code>. Kamu tidak perlu mengetik nama variabel: buka Cloudflare dashboard → <b>Workers &amp; Pages → jokipedia-cors-proxy → Settings → Variables and Secrets</b>, edit tiap secret, ganti value placeholder dengan key/token aslimu, lalu deploy/save sesuai UI. Jangan tempel API key provider di halaman ini, GitHub, atau chat. Yang dimasukkan di halaman ini hanya <b>LAB_ACCESS_TOKEN</b> buatanmu sendiri, sama persis dengan value secret <code>LAB_ACCESS_TOKEN</code> setelah placeholder diganti. Token lab disimpan hanya di localStorage HP ini.</div>
+  <div class="warnbox">Halaman ini terhubung ke backend lab yang sama (<code>jokipedia-cors-proxy</code>). API key provider tersimpan sebagai Cloudflare Secrets di Worker, bukan di halaman ini. Jangan tempel API key provider di halaman ini, GitHub, atau chat. Yang dimasukkan di halaman ini hanya <b>LAB_ACCESS_TOKEN</b>, tersimpan hanya di localStorage HP ini. Versi backend dan status secret terlihat dari Cek Health / Muat Provider.</div>
   <label>URL Worker lab</label>
   <input id="workerUrl" type="url" value="https://jokipedia-cors-proxy.cs-jokipedia.workers.dev" />
   <label>LAB_ACCESS_TOKEN</label>
@@ -56,12 +56,21 @@
   <div class="row"><button class="sec" onclick="loadModels()">Ambil Daftar Model Live</button></div>
   <label>Daftar model live</label>
   <select id="modelList"><option value="">— belum dimuat —</option></select>
+  <label>Tingkat thinking</label>
+  <select id="thinking">
+    <option value="">Default adapter</option>
+    <option value="off">Off (hemat)</option>
+    <option value="low">Low</option>
+    <option value="full">Full (soal sulit)</option>
+  </select>
   <label>Jenis uji prioritas</label>
   <select id="test">
     <option value="reasoning">Reasoning + Bahasa Indonesia</option>
     <option value="hallucination">Anti-halusinasi sitasi</option>
     <option value="language">Bahasa Indonesia–Inggris</option>
     <option value="ping">Ping saja</option>
+    <option value="structured_advanced">Structured output lanjutan</option>
+    <option value="thinking_hard">Thinking sulit</option>
   </select>
   <div class="row">
     <button onclick="runTest()">Jalankan Uji</button>
@@ -166,7 +175,7 @@ async function loadModels(){
 }
 async function oneTest(test){
   const p = currentProvider(); if (!p) throw new Error("Muat provider dulu.");
-  const r = await api("/api/test", {method:"POST", headers:headers(), body:JSON.stringify({provider:p.id, model:$("model").value.trim(), test})});
+  const r = await api("/api/test", {method:"POST", headers:headers(), body:JSON.stringify({provider:p.id, model:$("model").value.trim(), test, ...($("thinking").value ? {thinking:$("thinking").value} : {})})});
   return r.data;
 }
 async function runTest(){
