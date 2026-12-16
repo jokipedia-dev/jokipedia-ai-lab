@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uji Kunci Speechmatics</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; background: #f6f7f9; color: #1a1a1a; }
+  .kotak { max-width: 480px; margin: 0 auto; background: #fff; border-radius: 14px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { font-size: 15px; line-height: 1.5; }
+  .peringatan { background: #fff8e1; border: 1px solid #f0d48a; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  label { display: block; font-weight: 600; margin: 16px 0 6px; }
+  input { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; border: 1px solid #bbb; border-radius: 10px; }
+  button { width: 100%; margin-top: 14px; padding: 13px; font-size: 16px; font-weight: 600; border: 0; border-radius: 10px; background: #1458d4; color: #fff; cursor: pointer; }
+  button:disabled { background: #8aa8dd; }
+  #hasil { margin-top: 16px; padding: 12px; border-radius: 10px; font-size: 15px; line-height: 1.5; display: none; }
+  .sukses { background: #e6f4ea; border: 1px solid #34a853; }
+  .gagal { background: #fce8e6; border: 1px solid #d93025; }
+  .ragu { background: #fef7e0; border: 1px solid #f9ab00; }
+</style>
+</head>
+<body>
+<div class="kotak">
+  <h1>Uji Kunci Speechmatics</h1>
+  <p>Tempel API key Speechmatics di kotak bawah, lalu tekan Uji Kunci untuk memastikan kuncinya benar sebelum ditempel ke Cloudflare.</p>
+  <p class="peringatan">Kunci tidak disimpan di halaman ini, tidak dikirim ke server kami, dan tidak dicatat. Kunci hanya dipakai dari browser ini untuk mengecek langsung ke Speechmatics, lalu hilang saat halaman ditutup.</p>
+  <label for="kunci">API key Speechmatics</label>
+  <input id="kunci" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tempel kunci di sini">
+  <button id="uji" type="button">Uji Kunci</button>
+  <div id="hasil" role="status"></div>
+</div>
+<script>
+(function () {
+  var input = document.getElementById('kunci');
+  var tombol = document.getElementById('uji');
+  var hasil = document.getElementById('hasil');
+
+  function tampilkan(kelas, teks) {
+    hasil.className = kelas;
+    hasil.textContent = teks;
+    hasil.style.display = 'block';
+  }
+
+  tombol.addEventListener('click', function () {
+    var kunci = input.value;
+
+    if (!kunci) {
+      tampilkan('ragu', 'Kotaknya masih kosong. Tempel dulu kuncinya, lalu tekan Uji Kunci.');
+      return;
+    }
+    if (/\s/.test(kunci)) {
+      tampilkan('gagal', 'Formatnya belum benar: ada spasi di dalam tempelan. Kunci Speechmatics adalah satu rangkaian utuh tanpa spasi. Salin ulang hanya isi kotak kunci di dialog Save your key, tanpa tulisan lain.');
+      return;
+    }
+    if (!/^[A-Za-z0-9]+$/.test(kunci)) {
+      tampilkan('gagal', 'Formatnya belum benar: kunci seharusnya hanya huruf dan angka, satu rangkaian tanpa tanda lain. Salin ulang hanya isi kotak kunci di dialog Save your key.');
+      return;
+    }
+    if (kunci.length < 20 || kunci.length > 64) {
+      tampilkan('ragu', 'Panjangnya ' + kunci.length + ' karakter, tidak seperti kunci Speechmatics yang kira-kira 32 karakter. Periksa lagi tempelannya, pastikan tidak ada yang terpotong atau ikut teks lain.');
+      return;
+    }
+
+    tombol.disabled = true;
+    tampilkan('ragu', 'Sedang mengecek ke Speechmatics...');
+
+    fetch('https://eu1.asr.api.speechmatics.com/v2/jobs', {
+      method: 'GET',
+      headers: { 'Authorization': 'Bearer ' + kunci }
+    }).then(function (resp) {
+      if (resp.status === 200) {
+        tampilkan('sukses', 'Berhasil: kunci valid. Speechmatics menerima kunci ini. Silakan tempel kunci yang sama ke Cloudflare.');
+      } else if (resp.status === 401 || resp.status === 403) {
+        tampilkan('gagal', 'Gagal: kunci ditolak Speechmatics (kode ' + resp.status + '). Kemungkinan kunci salah salin atau sudah dihapus. Buat kunci baru lalu salin hanya isi kotaknya.');
+      } else {
+        tampilkan('ragu', 'Speechmatics menjawab dengan kode ' + resp.status + '. Hasil belum bisa dipastikan dari jawaban ini, coba lagi sebentar lagi.');
+      }
+    }).catch(function () {
+      tampilkan('ragu', 'Tidak bisa dipastikan dari halaman ini: browser memblokir pengecekan langsung (CORS) atau jaringan bermasalah. Ini bukan berarti kuncinya salah. Kunci yang formatnya satu rangkaian tanpa spasi, kira-kira 32 karakter, kemungkinan besar sudah benar; kepastiannya nanti saat diuji lewat Cloudflare.');
+    }).then(function () {
+      tombol.disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>
